@@ -136,7 +136,7 @@ server <- function(input, output, session) {
     r <- ris(); t <- tabella_risultati(r)
     t$`Classe KDIGO` <- c("", vapply(t$Valore[-1], classe_kdigo, ""))
     t$`Classe KDIGO`[is.na(t$`Classe KDIGO`)] <- ""
-    t$Valore <- fmt(t$Valore)
+    t$Valore <- fmt(t$Valore, 0)
     t
   }, striped = TRUE, align = "lrll")
 
@@ -160,9 +160,9 @@ server <- function(input, output, session) {
       tags$li(sprintf("C0 = %s mg/L · k = %s min⁻¹ · emivita %s min",
                       fmt(mg$c0, 2), formatC(mg$k, format = "e", digits = 4, decimal.mark = ","), fmt(mg$emivita_min, 0))),
       tags$li(sprintf("AUC = %s mg·min/L · CL = %s mL/min",
-                      fmt(mg$auc, 0), fmt(mg$cl, 1))),
+                      fmt(mg$auc, 0), fmt(mg$cl, 0))),
       tags$li(sprintf("Brøchner-Mortensen sulla CL assoluta: %s mL/min → normalizzata: %s mL/min/1,73 m²",
-                      fmt(mg$gfr_abs, 1), fmt(mg$gfr_norm, 1)))
+                      fmt(mg$gfr_abs, 0), fmt(mg$gfr_norm, 0)))
     )
   })
 

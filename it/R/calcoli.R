@@ -237,8 +237,12 @@ calcola_tutto <- function(inp) {
   if (!is.na(eta_dec) && eta_dec < 2)
     avvisi_egfr <- c(avvisi_egfr, "Et\u00e0 < 2 anni: l'equazione EKFC non \u00e8 validata e non viene calcolata.")
   else if (!is.na(eta_dec) && eta_dec <= 25 && !is.null(e_cr))
-    avvisi_egfr <- c(avvisi_egfr, sprintf("Et\u00e0 \u2264 25 anni: EKFC creatinina calcolata con Q dipendente da et\u00e0 e sesso (Q = %.3f mg/dL).",
-                                          e_cr$q))
+    avvisi_egfr <- c(avvisi_egfr, sprintf(paste0(
+      "Et\u00e0 \u2264 25 anni (%s anni): EKFC creatinina calcolata con Q pediatrico dipendente da et\u00e0 e sesso ",
+      "(Q = %s mg/dL = %s \u00b5mol/L) invece del Q adulto fisso (%s mg/dL)."),
+      fmt(eta_dec, 2), fmt(e_cr$q, 3), fmt(e_cr$q * 88.4, 1), if (inp$sesso == "M") "0,90" else "0,70"))
+  if (!is.na(inp$scr) && !isTRUE(inp$sesso %in% c("M", "F")))
+    errori_egfr <- c(errori_egfr, "Sesso non indicato: eGFR basate sulla creatinina non calcolate.")
   if (!is.na(eta) && eta < 18)
     avvisi_egfr <- c(avvisi_egfr, "Paziente pediatrico: le equazioni CKD-EPI non sono validate sotto i 18 anni.")
   list(
@@ -274,8 +278,10 @@ tabella_risultati <- function(r) {
 }
 
 #' Classe KDIGO di GFR (G1-G5)
+#' (sul valore arrotondato all'intero, coerente con quello mostrato)
 classe_kdigo <- function(gfr) {
   if (is.na(gfr)) return(NA_character_)
+  gfr <- round(gfr)
   if (gfr >= 90) "G1" else if (gfr >= 60) "G2" else if (gfr >= 45) "G3a" else
     if (gfr >= 30) "G3b" else if (gfr >= 15) "G4" else "G5"
 }
