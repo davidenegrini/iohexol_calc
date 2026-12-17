@@ -239,8 +239,12 @@ calc_all <- function(inp) {
   if (!is.na(age_dec) && age_dec < 2)
     egfr_warnings <- c(egfr_warnings, "Age < 2 years: the EKFC equation is not validated and is not calculated.")
   else if (!is.na(age_dec) && age_dec <= 25 && !is.null(e_cr))
-    egfr_warnings <- c(egfr_warnings, sprintf("Age \u2264 25 years: EKFC creatinine calculated with age- and sex-dependent Q (Q = %.3f mg/dL).",
-                                              e_cr$q))
+    egfr_warnings <- c(egfr_warnings, sprintf(paste0(
+      "Age \u2264 25 years (%s years): EKFC creatinine calculated with the paediatric age- and sex-dependent Q ",
+      "(Q = %s mg/dL = %s \u00b5mol/L) instead of the fixed adult Q (%s mg/dL)."),
+      fmt(age_dec, 2), fmt(e_cr$q, 3), fmt(e_cr$q * 88.4, 1), if (inp$sex == "M") "0.90" else "0.70"))
+  if (!is.na(inp$scr) && !isTRUE(inp$sex %in% c("M", "F")))
+    egfr_errors <- c(egfr_errors, "Sex not specified: creatinine-based eGFR not calculated.")
   if (!is.na(age) && age < 18)
     egfr_warnings <- c(egfr_warnings, "Paediatric patient: the CKD-EPI equations are not validated below 18 years.")
   list(
@@ -274,8 +278,10 @@ results_table <- function(r) {
 }
 
 #' KDIGO GFR category (G1-G5)
+#' (on the value rounded to the integer, consistent with the displayed one)
 kdigo_category <- function(gfr) {
   if (is.na(gfr)) return(NA_character_)
+  gfr <- round(gfr)
   if (gfr >= 90) "G1" else if (gfr >= 60) "G2" else if (gfr >= 45) "G3a" else
     if (gfr >= 30) "G3b" else if (gfr >= 15) "G4" else "G5"
 }

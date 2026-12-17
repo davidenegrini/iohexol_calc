@@ -41,7 +41,7 @@ kab(data.frame(
 
 ```{r}
 tr <- results_table(r)
-tr$Value <- fmt(tr$Value)
+tr$Value <- fmt(tr$Value, 0)
 tr$`KDIGO category` <- c("", vapply(results_table(r)$Value[-1], kdigo_category, ""))
 tr$`KDIGO category`[is.na(tr$`KDIGO category`)] <- ""
 kab(tr, col.names = c("Method", "Value", "Unit", "KDIGO category"), align = "lrll")
@@ -90,7 +90,7 @@ if (length(mg$errors) == 0 && !is.null(mg$c0)) {
     if (is.na(mg$r2)) "" else sprintf(", R² = %s", fmt(mg$r2, 4)),
     fmt(mg$c0, 2), formatC(mg$k, format = "e", digits = 4), fmt(mg$half_life_min, 0),
     fmt(mg$auc, 0), fmt(inp$dose_ug, 0), fmt(mg$auc, 0),
-    fmt(mg$cl, 1), fmt(mg$gfr_abs, 1), fmt(mg$gfr_abs, 1), fmt(r$bsa, 3), fmt(mg$gfr_norm, 1)))
+    fmt(mg$cl, 0), fmt(mg$gfr_abs, 0), fmt(mg$gfr_abs, 0), fmt(r$bsa, 3), fmt(mg$gfr_norm, 0)))
 } else cat("mGFR cannot be calculated: see the warnings above.\n")
 ```
 
@@ -111,7 +111,7 @@ kab(data.frame(
     if (is.null(ey)) "—" else sprintf("Q = %s; CysC/Q = %s; α = %s", fmt(ey$q, 3), fmt(ey$ratio, 3), fmt(ey$alpha, 3)),
     "", "κ = 0.7 (F) / 0.9 (M)", "κ = 0.7 (F) / 0.9 (M); CysC/0.8"),
   `eGFR (mL/min/1.73 m²)` = fmt(c(if (is.null(ec)) NA else ec$egfr, if (is.null(ey)) NA else ey$egfr,
-                                  r$ekfc_crcys, r$ckdepi_cr, r$ckdepi_crcys)),
+                                  r$ekfc_crcys, r$ckdepi_cr, r$ckdepi_crcys), 0),
   check.names = FALSE), align = "lllr")
 ```
 
